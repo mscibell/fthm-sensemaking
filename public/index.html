@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FTHM</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div class="page">
+    <div class="demo-banner" id="demo-banner" hidden>
+      <strong>Read-only demo.</strong> This is one example FTHM problem space, with the sense check running live. Anything you add or rearrange stays in your browser only; nothing here is saved or shared.
+    </div>
+    <h1 class="logo-title">FTHM</h1>
+    <p class="tagline">Fathom your way through the problem - Early stage sense-making</p>
+    <p class="subhead">A shared place to drop signals, pin down concepts, and surface the questions nobody has answered yet, as a team builds a working understanding of a new space together. Add whatever you find. It does not need to be polished.</p>
+
+    <div class="fathom-picker">
+      <label for="project-select" class="fathom-label">What are you trying to fathom?</label>
+      <div class="fathom-row">
+        <select id="project-select" aria-label="Current problem space"></select>
+        <button type="button" class="ghost-btn" id="new-project-btn">+ New</button>
+      </div>
+      <div class="new-project-row" id="new-project-row" hidden>
+        <input type="text" id="new-project-name" maxlength="80" placeholder="Name this problem space">
+        <button type="button" class="submit-btn" id="create-project-btn">Create</button>
+        <button type="button" class="ghost-btn" id="cancel-project-btn">Cancel</button>
+      </div>
+      <p class="fathom-empty" id="fathom-empty" hidden>Nothing to fathom yet. Start one above.</p>
+    </div>
+
+    <div class="synthesis-card">
+      <div class="synthesis-head">
+        <h2>Sense check</h2>
+        <button type="button" class="synthesis-btn" id="synthesis-btn">What's taking shape?</button>
+      </div>
+      <p class="synthesis-hint" id="synthesis-hint">Reads everything currently on this board and tries to name the pattern, the tension, and the open question that matters most.</p>
+      <div class="synthesis-body" id="synthesis-body" hidden></div>
+    </div>
+
+    <div class="view-tabs" role="tablist">
+      <button type="button" class="view-tab" id="tab-board" data-view="board" role="tab" aria-selected="true">Board</button>
+      <button type="button" class="view-tab" id="tab-canvas" data-view="canvas" role="tab" aria-selected="false">Canvas</button>
+    </div>
+
+    <div id="view-board">
+      <div class="stats" id="stats-row" role="group" aria-label="Filter the board by category">
+        <button type="button" class="stat-pill" data-filter="all" aria-pressed="true">All <b id="count-all">0</b></button>
+        <button type="button" class="stat-pill" data-filter="signal" aria-pressed="false">Signals <b id="count-signal">0</b></button>
+        <button type="button" class="stat-pill" data-filter="concept" aria-pressed="false">Concepts <b id="count-concept">0</b></button>
+        <button type="button" class="stat-pill" data-filter="question" aria-pressed="false">Questions <b id="count-question">0</b></button>
+        <button type="button" class="stat-pill" data-filter="watch" aria-pressed="false">Watchlist <b id="count-watch">0</b></button>
+      </div>
+
+      <details class="howto">
+        <summary>What goes where</summary>
+        <div>
+          <p><strong>Signals</strong>: an article, paper, talk, or thread worth the team seeing, with a line on why it caught your eye.</p>
+          <p><strong>Core concepts</strong>: terms or ideas the team is building a shared definition for, so everyone means the same thing by them.</p>
+          <p><strong>Open questions</strong>: the things nobody on the team can answer yet. Logging a question here is as valuable as logging an answer.</p>
+          <p><strong>Watchlist</strong>: people, labs, companies, or papers worth tracking as this space develops.</p>
+        </div>
+      </details>
+
+      <div class="banner" id="status-banner" hidden></div>
+
+      <div class="board" id="board"></div>
+
+      <form class="add-card" id="add-form">
+        <h2>Add to the board</h2>
+        <div class="segmented" id="category-select" role="group" aria-label="Category">
+          <button type="button" data-cat="signal" aria-pressed="true">Signal</button>
+          <button type="button" data-cat="concept" aria-pressed="false">Concept</button>
+          <button type="button" data-cat="question" aria-pressed="false">Question</button>
+          <button type="button" data-cat="watch" aria-pressed="false">Watchlist</button>
+        </div>
+        <div class="field-row">
+          <div class="field" style="flex-basis:100%;">
+            <label for="f-title">Title</label>
+            <input id="f-title" type="text" maxlength="160" required placeholder="A short name for this entry">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-url">Link (optional)</label>
+            <input id="f-url" type="url" maxlength="500" placeholder="https://">
+          </div>
+          <div class="field">
+            <label for="f-tags">Tags (optional, comma-separated)</label>
+            <input id="f-tags" type="text" maxlength="120" placeholder="entropy, landauer-limit">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field" style="flex-basis:100%;">
+            <label for="f-note">Note</label>
+            <textarea id="f-note" maxlength="1000" placeholder="Why does this matter? What is your read on it?"></textarea>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-name">Your name (optional)</label>
+            <input id="f-name" type="text" maxlength="60" placeholder="So the team knows who added this">
+          </div>
+        </div>
+        <footer>
+          <span class="hint" id="form-hint">Visible to everyone with access to this board.</span>
+          <button type="submit" class="submit-btn" id="submit-btn">Add to board</button>
+        </footer>
+      </form>
+    </div>
+
+    <div class="view-canvas-wrap" id="view-canvas" hidden>
+      <p class="canvas-note">Private to you. Pull cards onto the canvas, drag them around, connect the ones that relate, and add your own notes. Nobody else sees this layout, not even the board owner.</p>
+
+      <div class="canvas-toolbar">
+        <div class="canvas-toolbar-head">
+          <span class="tray-label">Board cards, click one to add it to your canvas</span>
+          <div class="canvas-actions">
+            <button type="button" class="ghost-btn" id="add-note-btn">+ Note</button>
+            <button type="button" class="ghost-btn" id="connect-btn" aria-pressed="false">Connect</button>
+          </div>
+        </div>
+        <div class="canvas-tray" id="canvas-tray"></div>
+      </div>
+
+      <div class="canvas-stage" id="canvas-stage">
+        <div class="canvas-inner" id="canvas-inner">
+          <svg class="canvas-lines" id="canvas-lines"></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/config.js"></script>
+  <script src="/demo-data.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
